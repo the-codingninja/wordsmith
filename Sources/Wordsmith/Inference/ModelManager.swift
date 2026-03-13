@@ -34,15 +34,30 @@ final class ModelManager: ObservableObject {
         print("[Wordsmith] \(message)")
     }
 
+    /// Check if model files are bundled inside the .app bundle.
+    private func bundledModelDirectory() -> URL? {
+        guard let resourceURL = Bundle.main.resourceURL else { return nil }
+        let modelDir = resourceURL.appendingPathComponent("Models")
+        let configFile = modelDir.appendingPathComponent("config.json")
+        guard FileManager.default.fileExists(atPath: configFile.path) else { return nil }
+        return modelDir
+    }
+
     func loadModel() async throws {
         isDownloading = true
         downloadProgress = 0
         downloadError = nil
-        log("Starting model download: \(Self.modelID)")
 
         do {
-            let configuration = ModelConfiguration(id: Self.modelID)
-            log("Model configuration created")
+            let configuration: ModelConfiguration
+
+            if let bundledDir = bundledModelDirectory() {
+                log("Loading bundled model from \(bundledDir.lastPathComponent)")
+                configuration = ModelConfiguration(directory: bundledDir)
+            } else {
+                log("Downloading model: \(Self.modelID)")
+                configuration = ModelConfiguration(id: Self.modelID)
+            }
 
             let container = try await LLMModelFactory.shared.loadContainer(
                 configuration: configuration
@@ -54,7 +69,7 @@ final class ModelManager: ObservableObject {
                     self.downloadProgress = pct
                     let newMilestone = Int(pct * 10)
                     if newMilestone > prevMilestone {
-                        self.log("Download progress: \(Int(pct * 100))%")
+                        self.log("Loading progress: \(Int(pct * 100))%")
                     }
                 }
             }
@@ -67,7 +82,7 @@ final class ModelManager: ObservableObject {
             isDownloading = false
             let errorMsg = error.localizedDescription
             downloadError = errorMsg
-            log("ERROR: Model download failed — \(errorMsg)")
+            log("ERROR: Model loading failed — \(errorMsg)")
             throw error
         }
     }

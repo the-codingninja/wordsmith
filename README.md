@@ -13,19 +13,19 @@ Powered by [SmolLM2-1.7B-Instruct](https://huggingface.co/Irfanuruchi/SmolLM2-1.
 
 ### Download (recommended)
 
-Grab the latest `Wordsmith-x.x.x-arm64.zip` from [Releases](https://github.com/the-codingninja/wordsmith/releases), unzip, and drag **Wordsmith.app** to your Applications folder.
+Grab the latest `Wordsmith-x.x.x-arm64.zip` from [Releases](https://github.com/the-codingninja/wordsmith/releases), unzip, and drag **Wordsmith.app** to your Applications folder. The AI model is bundled — no additional downloads needed.
 
 ### Build from source
 
 ```bash
-# Build the .app bundle
+# Build .app with bundled model (~1 GB)
+./scripts/build-app.sh --release --bundle-model
+
+# Or build without model (downloads on first launch)
 ./scripts/build-app.sh --release
 
 # Install
 cp -r build/Wordsmith.app /Applications/
-
-# Or just run directly
-open build/Wordsmith.app
 ```
 
 You can also use `swift build && swift run` for development, or `open Package.swift` to work in Xcode.

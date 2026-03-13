@@ -20,8 +20,8 @@ jobs:
       - name: Build release binary
         run: swift build -c release
 
-      - name: Package .app bundle
-        run: ./scripts/build-app.sh --release
+      - name: Package .app bundle with model
+        run: ./scripts/build-app.sh --release --bundle-model
 
       - name: Get version from tag
         id: version
@@ -41,7 +41,8 @@ jobs:
             2. Unzip and drag **Wordsmith.app** to your Applications folder
             3. Open Wordsmith — it will appear in your menu bar
             4. Grant Accessibility permission when prompted
-            5. Wait for the model to download (~900 MB) on first launch
+
+            The AI model is bundled — no additional downloads needed.
 
             **Requires:** macOS 14 (Sonoma) or later, Apple Silicon (M1+)
           files: build/Wordsmith-${{ steps.version.outputs.version }}-arm64.zip
