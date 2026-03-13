@@ -9,18 +9,26 @@ Powered by [SmolLM2-1.7B-Instruct](https://huggingface.co/Irfanuruchi/SmolLM2-1.
 - macOS 14 (Sonoma) or later
 - Apple Silicon (M1 or newer)
 
-## Build & Run
+## Install
+
+### Download (recommended)
+
+Grab the latest `Wordsmith-x.x.x-arm64.zip` from [Releases](https://github.com/the-codingninja/wordsmith/releases), unzip, and drag **Wordsmith.app** to your Applications folder.
+
+### Build from source
 
 ```bash
-swift build
-swift run
+# Build the .app bundle
+./scripts/build-app.sh --release
+
+# Install
+cp -r build/Wordsmith.app /Applications/
+
+# Or just run directly
+open build/Wordsmith.app
 ```
 
-Or open in Xcode:
-
-```bash
-open Package.swift
-```
+You can also use `swift build && swift run` for development, or `open Package.swift` to work in Xcode.
 
 ## Setup
 

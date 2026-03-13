@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.app || sudo xcode-select -s /Applications/Xcode.app
+
+      - name: Build release binary
+        run: swift build -c release
+
+      - name: Package .app bundle
+        run: ./scripts/build-app.sh --release
+
+      - name: Get version from tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Zip app bundle
+        run: cd build && zip -r "Wordsmith-${{ steps.version.outputs.version }}-arm64.zip" Wordsmith.app
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Wordsmith ${{ github.ref_name }}
+          body: |
+            ## Install
+
+            1. Download `Wordsmith-${{ steps.version.outputs.version }}-arm64.zip` below
+            2. Unzip and drag **Wordsmith.app** to your Applications folder
+            3. Open Wordsmith — it will appear in your menu bar
+            4. Grant Accessibility permission when prompted
+            5. Wait for the model to download (~900 MB) on first launch
+
+            **Requires:** macOS 14 (Sonoma) or later, Apple Silicon (M1+)
+          files: build/Wordsmith-${{ steps.version.outputs.version }}-arm64.zip
+          draft: false
+          prerelease: false
