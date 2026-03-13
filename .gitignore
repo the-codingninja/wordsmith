@@ -35,8 +35,9 @@ Models/
 *.swp
 *~
 
-# Claude Code (local settings)
+# Claude Code
 .claude/
+CLAUDE.md
 
 # Plans and docs (local only)
 docs/plans/
