@@ -1,0 +1,45 @@
+# Build
+.build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# SPM
+.swiftpm/
+Package.resolved
+
+# macOS
+.DS_Store
+*.dSYM/
+
+# Xcode
+xcuserdata/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xccheckout
+*.moved-aside
+
+# Models (large binary files)
+Models/
+*.mlmodelc
+*.gguf
+*.bin
+*.safetensors
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# Claude Code (local settings)
+.claude/
+
+# Plans and docs (local only)
+docs/plans/
+
+# Environment
+.env
+.env.*

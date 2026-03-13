@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>LSUIElement</key>
+    <true/>
+    <key>CFBundleName</key>
+    <string>Wordsmith</string>
+    <key>CFBundleDisplayName</key>
+    <string>Wordsmith</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.wordsmith.app</string>
+    <key>CFBundleVersion</key>
+    <string>0.1.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>NSAccessibilityUsageDescription</key>
+    <string>Wordsmith needs Accessibility access to read and replace selected text in other applications.</string>
+</dict>
+</plist>

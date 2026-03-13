@@ -1,0 +1,98 @@
+// Sources/Wordsmith/Inference/ModelManager.swift
+import Foundation
+import MLXLMCommon
+import MLXLLM
+
+enum ModelError: Error, LocalizedError {
+    case notLoaded
+    case generationFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .notLoaded: return "Model is not loaded"
+        case .generationFailed: return "Model generation failed"
+        }
+    }
+}
+
+@MainActor
+final class ModelManager: ObservableObject {
+    @Published var isModelLoaded = false
+    @Published var isDownloading = false
+    @Published var downloadProgress: Double = 0
+    @Published var logMessages: [String] = []
+    @Published var downloadError: String?
+
+    static let modelID = "Irfanuruchi/SmolLM2-1.7B-Instruct-MLX-4bit"
+
+    private var modelContainer: ModelContainer?
+
+    private func log(_ message: String) {
+        let timestamp = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .medium)
+        let entry = "[\(timestamp)] \(message)"
+        logMessages.append(entry)
+        print("[Wordsmith] \(message)")
+    }
+
+    func loadModel() async throws {
+        isDownloading = true
+        downloadProgress = 0
+        downloadError = nil
+        log("Starting model download: \(Self.modelID)")
+
+        do {
+            let configuration = ModelConfiguration(id: Self.modelID)
+            log("Model configuration created")
+
+            let container = try await LLMModelFactory.shared.loadContainer(
+                configuration: configuration
+            ) { [weak self] progress in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    let prevMilestone = Int(self.downloadProgress * 10)
+                    let pct = progress.fractionCompleted
+                    self.downloadProgress = pct
+                    let newMilestone = Int(pct * 10)
+                    if newMilestone > prevMilestone {
+                        self.log("Download progress: \(Int(pct * 100))%")
+                    }
+                }
+            }
+
+            self.modelContainer = container
+            isDownloading = false
+            isModelLoaded = true
+            log("Model loaded successfully!")
+        } catch {
+            isDownloading = false
+            let errorMsg = error.localizedDescription
+            downloadError = errorMsg
+            log("ERROR: Model download failed — \(errorMsg)")
+            throw error
+        }
+    }
+
+    func generate(systemPrompt: String, userPrompt: String) async throws -> String {
+        guard let container = modelContainer else {
+            throw ModelError.notLoaded
+        }
+
+        let session = ChatSession(
+            container,
+            instructions: systemPrompt,
+            generateParameters: GenerateParameters(
+                maxTokens: 2048,
+                temperature: 0.1
+            )
+        )
+
+        let response = try await session.respond(to: userPrompt)
+        let trimmed = response.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !trimmed.isEmpty else {
+            throw ModelError.generationFailed
+        }
+
+        return trimmed
+    }
+}
