@@ -40,7 +40,7 @@ actor RephraseService {
         guard text.count >= minimumTextLength, text.count <= maximumTextLength else {
             return RephraseResult(
                 originalText: text, correctedText: text,
-                command: defaultCommand(), hasChanges: false
+                command: .wordsmith, hasChanges: false
             )
         }
 
@@ -53,7 +53,7 @@ actor RephraseService {
             }
         }
 
-        let command = defaultCommand()
+        let command = Command.wordsmith
 
         let task = Task<RephraseResult, Error> {
             try Task.checkCancellation()
@@ -89,12 +89,6 @@ actor RephraseService {
     }
 
     // MARK: - Helpers
-
-    /// Read the user's default command from UserDefaults.
-    private func defaultCommand() -> Command {
-        let raw = UserDefaults.standard.string(forKey: "defaultCommand") ?? Command.fixGrammar.rawValue
-        return Command(rawValue: raw) ?? .fixGrammar
-    }
 
     /// Strip wrapping quotes that the LLM sometimes adds.
     private static func stripWrappingQuotes(_ text: String) -> String {

@@ -55,24 +55,6 @@ final class MenuBarView: NSObject {
 
         menu.addItem(NSMenuItem.separator())
 
-        // Default Style submenu
-        let styleMenu = NSMenu()
-        let currentDefault = UserDefaults.standard.string(forKey: "defaultCommand") ?? Command.fixGrammar.rawValue
-        for command in Command.allCases {
-            let item = NSMenuItem(
-                title: command.displayName,
-                action: #selector(changeDefaultStyle(_:)),
-                keyEquivalent: ""
-            )
-            item.target = self
-            item.representedObject = command.rawValue
-            item.state = command.rawValue == currentDefault ? .on : .off
-            styleMenu.addItem(item)
-        }
-        let styleItem = NSMenuItem(title: "Default Style", action: nil, keyEquivalent: "")
-        styleItem.submenu = styleMenu
-        menu.addItem(styleItem)
-
         // Launch at Login toggle
         let launchItem = NSMenuItem(title: "Launch at Login", action: #selector(AppDelegate.toggleLaunchAtLogin), keyEquivalent: "")
         launchItem.state = launchAtLogin.isEnabled ? .on : .off
@@ -89,16 +71,6 @@ final class MenuBarView: NSObject {
         menu.addItem(NSMenuItem(title: "Quit Wordsmith", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
 
         return menu
-    }
-
-    @objc private func changeDefaultStyle(_ sender: NSMenuItem) {
-        guard let rawValue = sender.representedObject as? String else { return }
-        UserDefaults.standard.set(rawValue, forKey: "defaultCommand")
-        if let appDelegate = NSApp.delegate as? AppDelegate {
-            Task { @MainActor in
-                appDelegate.statusItem?.menu = self.buildMenu()
-            }
-        }
     }
 
     @objc private func openSettings() {

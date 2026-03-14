@@ -1,19 +1,11 @@
 // Sources/Wordsmith/Inference/InferenceProtocol.swift
 import Foundation
 
-enum Command: String, CaseIterable {
-    case fixGrammar = "fix_grammar"
-    case professional = "professional"
-    case casual = "casual"
-    case shorten = "shorten"
+enum Command: String {
+    case wordsmith = "wordsmith"
 
     var displayName: String {
-        switch self {
-        case .fixGrammar: return "Default"
-        case .professional: return "Professional"
-        case .casual: return "Casual"
-        case .shorten: return "Shorten"
-        }
+        return "Wordsmith"
     }
 }
 
