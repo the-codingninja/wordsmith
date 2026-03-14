@@ -9,7 +9,7 @@ struct RephraseResult {
     let hasChanges: Bool
 }
 
-/// Wraps InferenceEngine to run the user's chosen default style on text.
+/// Wraps InferenceEngine to run Wordsmith mode on text.
 actor RephraseService {
 
     private let inferenceEngine: InferenceProvider
