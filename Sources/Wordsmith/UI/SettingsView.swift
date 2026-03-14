@@ -84,16 +84,9 @@ struct SettingsView: View {
 
 private struct GeneralTab: View {
     @ObservedObject var launchAtLogin: LaunchAtLogin
-    @AppStorage("defaultCommand") private var defaultCommand: String = Command.fixGrammar.rawValue
     var body: some View {
         Form {
             Toggle("Launch at Login", isOn: $launchAtLogin.isEnabled)
-
-            Picker("Default Command", selection: $defaultCommand) {
-                ForEach(Command.allCases, id: \.rawValue) { command in
-                    Text(command.displayName).tag(command.rawValue)
-                }
-            }
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
